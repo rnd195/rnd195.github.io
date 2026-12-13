@@ -6,26 +6,31 @@ if (-Not (Test-Path "_quarto.yml"))
 	Exit
 }
 
-# Remove metadata from some files
-Write-Host ">>> REMOVE METADATA"
+Write-Host "---------------------------------"
+Write-Host ">>>      REMOVE METADATA      <<<"
+Write-Host "---------------------------------"
 exiftool -recurse -all= posts/
 exiftool -recurse -all= img/
 exiftool -recurse -all= tools/
 
-# Build website
-Write-Host ">>> BUILD"
+Write-Host "---------------------------------"
+Write-Host ">>>           BUILD           <<<"
+Write-Host "---------------------------------"
 quarto render
 
-# Remove extra code
-Write-Host ">>> CLEANUP"
+Write-Host "---------------------------------"
+Write-Host ">>>          CLEANUP          <<<"
+Write-Host "---------------------------------"
 python .\CLEANUP.py
 
-# Check top 15 largest files
-Write-Host ">>> TOP 15 FILES"
+Write-Host "---------------------------------"
+Write-Host ">>>       TOP 15 FILES        <<<"
+Write-Host "---------------------------------"
 Get-ChildItem -Path "." -Recurse  -File | 
     Sort-Object -Property Length -Descending | 
     Select-Object -First 15 | 
     Format-Table LastWriteTime, Name, @{Name = "Size (MB)"; Expression = { $_.Length / 1MB } }
 
-# Finish
+Write-Host "---------------------------------"
+Write-Host "---------------------------------"
 Read-Host ">>> DONE! Press Enter to continue" | Out-Null
