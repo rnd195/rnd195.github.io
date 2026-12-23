@@ -5,7 +5,7 @@ categories: [text, audio]
 description: "Read text using built-in text-to-speech"
 image: "readthis.assets/readthis.png"
 
-last_updated: "2026-12-22"
+last_updated: "2026-12-23"
 ---
 
 <style>
@@ -49,7 +49,7 @@ last_updated: "2026-12-22"
 
   .tts-w-active {
       background-color: var(--blue);
-      color: var(--light);
+      color: white;
       border-radius: 3px;
   }
 
@@ -283,11 +283,6 @@ Select a voice:
     );
   }
 
-  function wordIndexAt(spans, charIndex) {
-    const span = wordSpanAt(spans, charIndex);
-    return span ? spans.indexOf(span) : 0;
-  }
-
   // Track the caret (text cursor) position so "Start at cursor" works after the
   // field loses focus (clicking a button clears the visible selection)
   function trackCursor() {
@@ -355,16 +350,11 @@ Select a voice:
     const sayThis = new SpeechSynthesisUtterance(speakableText);
     if (voice) sayThis.voice = voice;
 
-    let wordBoundarySeen = false;
-    let lastCharIndex = startOffset;
-
     sayThis.onboundary = (event) => {
       if (mySession.cancelled) return;
       // Boundary indices are relative to the utterance, spans to the full text
       const absoluteIndex = startOffset + (event.charIndex || 0);
-      lastCharIndex = absoluteIndex;
       if (event.name === "word" || event.name === undefined) {
-        wordBoundarySeen = true;
         setActiveWord(spans, wordSpanAt(spans, absoluteIndex));
       }
     };
@@ -380,57 +370,6 @@ Select a voice:
     };
 
     synthesis.speak(sayThis);
-
-    // Highlight the first word right away
-    setActiveWord(spans, wordSpanAt(spans, startOffset));
-
-    // Fallback mode: some engines never report word boundaries
-    setTimeout(() => {
-      if (
-        speakingSession !== mySession ||
-        mySession.cancelled ||
-        wordBoundarySeen
-      )
-        return;
-      if (!synthesis.speaking && !synthesis.pending) return;
-      mySession.cancelled = true;
-      synthesis.cancel();
-      speakPerWord(spans, voice, wordIndexAt(spans, lastCharIndex));
-    }, 1000);
-  }
-
-  // Fallback mode: one utterance per word, highlighted on start
-  function speakPerWord(spans, voice, startIndex) {
-    const wordSession = { cancelled: false };
-    speakingSession = wordSession;
-    let index = startIndex;
-
-    function speakNext() {
-      if (wordSession.cancelled) return;
-      if (index >= spans.length) {
-        speakingSession = null;
-        restoreText();
-        return;
-      }
-      const span = spans[index];
-      const utterance = new SpeechSynthesisUtterance(span.textContent);
-      if (voice) utterance.voice = voice;
-      utterance.onstart = () => {
-        if (!wordSession.cancelled) setActiveWord(spans, span);
-      };
-      utterance.onend = () => {
-        index += 1;
-        speakNext();
-      };
-      utterance.onerror = () => {
-        if (wordSession.cancelled) return;
-        speakingSession = null;
-        restoreText();
-      };
-      synthesis.speak(utterance);
-    }
-
-    speakNext();
   }
 
   function deleteText() {

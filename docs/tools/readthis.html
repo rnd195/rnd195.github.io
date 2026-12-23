@@ -261,7 +261,7 @@ p.meta-last-updated {
 
   .tts-w-active {
       background-color: var(--blue);
-      color: var(--light);
+      color: white;
       border-radius: 3px;
   }
 
@@ -489,11 +489,6 @@ p.meta-last-updated {
     );
   }
 
-  function wordIndexAt(spans, charIndex) {
-    const span = wordSpanAt(spans, charIndex);
-    return span ? spans.indexOf(span) : 0;
-  }
-
   // Track the caret (text cursor) position so "Start at cursor" works after the
   // field loses focus (clicking a button clears the visible selection)
   function trackCursor() {
@@ -561,16 +556,11 @@ p.meta-last-updated {
     const sayThis = new SpeechSynthesisUtterance(speakableText);
     if (voice) sayThis.voice = voice;
 
-    let wordBoundarySeen = false;
-    let lastCharIndex = startOffset;
-
     sayThis.onboundary = (event) => {
       if (mySession.cancelled) return;
       // Boundary indices are relative to the utterance, spans to the full text
       const absoluteIndex = startOffset + (event.charIndex || 0);
-      lastCharIndex = absoluteIndex;
       if (event.name === "word" || event.name === undefined) {
-        wordBoundarySeen = true;
         setActiveWord(spans, wordSpanAt(spans, absoluteIndex));
       }
     };
@@ -586,57 +576,6 @@ p.meta-last-updated {
     };
 
     synthesis.speak(sayThis);
-
-    // Highlight the first word right away
-    setActiveWord(spans, wordSpanAt(spans, startOffset));
-
-    // Fallback mode: some engines never report word boundaries
-    setTimeout(() => {
-      if (
-        speakingSession !== mySession ||
-        mySession.cancelled ||
-        wordBoundarySeen
-      )
-        return;
-      if (!synthesis.speaking && !synthesis.pending) return;
-      mySession.cancelled = true;
-      synthesis.cancel();
-      speakPerWord(spans, voice, wordIndexAt(spans, lastCharIndex));
-    }, 1000);
-  }
-
-  // Fallback mode: one utterance per word, highlighted on start
-  function speakPerWord(spans, voice, startIndex) {
-    const wordSession = { cancelled: false };
-    speakingSession = wordSession;
-    let index = startIndex;
-
-    function speakNext() {
-      if (wordSession.cancelled) return;
-      if (index >= spans.length) {
-        speakingSession = null;
-        restoreText();
-        return;
-      }
-      const span = spans[index];
-      const utterance = new SpeechSynthesisUtterance(span.textContent);
-      if (voice) utterance.voice = voice;
-      utterance.onstart = () => {
-        if (!wordSession.cancelled) setActiveWord(spans, span);
-      };
-      utterance.onend = () => {
-        index += 1;
-        speakNext();
-      };
-      utterance.onerror = () => {
-        if (wordSession.cancelled) return;
-        speakingSession = null;
-        restoreText();
-      };
-      synthesis.speak(utterance);
-    }
-
-    speakNext();
   }
 
   function deleteText() {
@@ -672,7 +611,7 @@ p.meta-last-updated {
 </script>
 <p>Please note that some browsers contain “online” voices and using these may result in your text not being processed locally.</p>
 <p class="meta-last-updated">
-Last updated: 2026-12-22
+Last updated: 2026-12-23
 </p>
 
 
@@ -1153,7 +1092,7 @@ Last updated: 2026-12-22
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "Read text using built-in text-to-speech"</span></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="an">image:</span><span class="co"> "readthis.assets/readthis.png"</span></span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="an">last_updated:</span><span class="co"> "2026-12-22"</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="an">last_updated:</span><span class="co"> "2026-12-23"</span></span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">style</span><span class="dt">&gt;</span></span>
@@ -1197,7 +1136,7 @@ Last updated: 2026-12-22
 <span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>  <span class="fu">.tts-w-active</span> {</span>
 <span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>      <span class="kw">background-color</span><span class="ch">:</span> <span class="fu">var(</span><span class="va">--blue</span><span class="fu">)</span><span class="op">;</span></span>
-<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>      <span class="kw">color</span><span class="ch">:</span> <span class="fu">var(</span><span class="va">--light</span><span class="fu">)</span><span class="op">;</span></span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>      <span class="kw">color</span><span class="ch">:</span> <span class="cn">white</span><span class="op">;</span></span>
 <span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>      <span class="kw">border-radius</span><span class="ch">:</span> <span class="dv">3</span><span class="dt">px</span><span class="op">;</span></span>
 <span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>  }</span>
 <span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a></span>
@@ -1431,191 +1370,130 @@ Last updated: 2026-12-22
 <span id="cb1-283"><a href="#cb1-283" aria-hidden="true" tabindex="-1"></a>    )<span class="op">;</span></span>
 <span id="cb1-284"><a href="#cb1-284" aria-hidden="true" tabindex="-1"></a>  }</span>
 <span id="cb1-285"><a href="#cb1-285" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-286"><a href="#cb1-286" aria-hidden="true" tabindex="-1"></a>  <span class="kw">function</span> <span class="fu">wordIndexAt</span>(spans<span class="op">,</span> charIndex) {</span>
-<span id="cb1-287"><a href="#cb1-287" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> span <span class="op">=</span> <span class="fu">wordSpanAt</span>(spans<span class="op">,</span> charIndex)<span class="op">;</span></span>
-<span id="cb1-288"><a href="#cb1-288" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> span <span class="op">?</span> spans<span class="op">.</span><span class="fu">indexOf</span>(span) <span class="op">:</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb1-289"><a href="#cb1-289" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb1-290"><a href="#cb1-290" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-291"><a href="#cb1-291" aria-hidden="true" tabindex="-1"></a>  <span class="co">// Track the caret (text cursor) position so "Start at cursor" works after the</span></span>
-<span id="cb1-292"><a href="#cb1-292" aria-hidden="true" tabindex="-1"></a>  <span class="co">// field loses focus (clicking a button clears the visible selection)</span></span>
-<span id="cb1-293"><a href="#cb1-293" aria-hidden="true" tabindex="-1"></a>  <span class="kw">function</span> <span class="fu">trackCursor</span>() {</span>
-<span id="cb1-294"><a href="#cb1-294" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="op">!</span>inputField) <span class="cf">return</span><span class="op">;</span></span>
-<span id="cb1-295"><a href="#cb1-295" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> selection <span class="op">=</span> <span class="bu">window</span><span class="op">.</span><span class="fu">getSelection</span>()<span class="op">;</span></span>
-<span id="cb1-296"><a href="#cb1-296" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="op">!</span>selection <span class="op">||</span> selection<span class="op">.</span><span class="at">rangeCount</span> <span class="op">===</span> <span class="dv">0</span>) <span class="cf">return</span><span class="op">;</span></span>
-<span id="cb1-297"><a href="#cb1-297" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> range <span class="op">=</span> selection<span class="op">.</span><span class="fu">getRangeAt</span>(<span class="dv">0</span>)<span class="op">;</span></span>
-<span id="cb1-298"><a href="#cb1-298" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="op">!</span>inputField<span class="op">.</span><span class="fu">contains</span>(range<span class="op">.</span><span class="at">startContainer</span>)) <span class="cf">return</span><span class="op">;</span></span>
-<span id="cb1-299"><a href="#cb1-299" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> preRange <span class="op">=</span> range<span class="op">.</span><span class="fu">cloneRange</span>()<span class="op">;</span></span>
-<span id="cb1-300"><a href="#cb1-300" aria-hidden="true" tabindex="-1"></a>    preRange<span class="op">.</span><span class="fu">selectNodeContents</span>(inputField)<span class="op">;</span></span>
-<span id="cb1-301"><a href="#cb1-301" aria-hidden="true" tabindex="-1"></a>    preRange<span class="op">.</span><span class="fu">setEnd</span>(range<span class="op">.</span><span class="at">startContainer</span><span class="op">,</span> range<span class="op">.</span><span class="at">startOffset</span>)<span class="op">;</span></span>
-<span id="cb1-302"><a href="#cb1-302" aria-hidden="true" tabindex="-1"></a>    cursorOffset <span class="op">=</span> preRange<span class="op">.</span><span class="fu">toString</span>()<span class="op">.</span><span class="at">length</span><span class="op">;</span></span>
-<span id="cb1-303"><a href="#cb1-303" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb1-304"><a href="#cb1-304" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-305"><a href="#cb1-305" aria-hidden="true" tabindex="-1"></a>  <span class="co">// Snap a character offset to the start of the word containing it</span></span>
-<span id="cb1-306"><a href="#cb1-306" aria-hidden="true" tabindex="-1"></a>  <span class="kw">function</span> <span class="fu">snapToWordStart</span>(spans<span class="op">,</span> offset) {</span>
-<span id="cb1-307"><a href="#cb1-307" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> span <span class="op">=</span> <span class="fu">wordSpanAt</span>(spans<span class="op">,</span> offset)<span class="op">;</span></span>
-<span id="cb1-308"><a href="#cb1-308" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> span <span class="op">?</span> <span class="bu">Number</span>(span<span class="op">.</span><span class="at">dataset</span><span class="op">.</span><span class="at">start</span>) <span class="op">:</span> offset<span class="op">;</span></span>
-<span id="cb1-309"><a href="#cb1-309" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb1-310"><a href="#cb1-310" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-311"><a href="#cb1-311" aria-hidden="true" tabindex="-1"></a>  <span class="kw">function</span> <span class="fu">stopSpeech</span>() {</span>
-<span id="cb1-312"><a href="#cb1-312" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (speakingSession) speakingSession<span class="op">.</span><span class="at">cancelled</span> <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
-<span id="cb1-313"><a href="#cb1-313" aria-hidden="true" tabindex="-1"></a>    speakingSession <span class="op">=</span> <span class="kw">null</span><span class="op">;</span></span>
-<span id="cb1-314"><a href="#cb1-314" aria-hidden="true" tabindex="-1"></a>    synthesis<span class="op">.</span><span class="fu">cancel</span>()<span class="op">;</span></span>
-<span id="cb1-315"><a href="#cb1-315" aria-hidden="true" tabindex="-1"></a>    <span class="fu">restoreText</span>()<span class="op">;</span></span>
-<span id="cb1-316"><a href="#cb1-316" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb1-317"><a href="#cb1-317" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-318"><a href="#cb1-318" aria-hidden="true" tabindex="-1"></a>  <span class="kw">function</span> <span class="fu">speakText</span>() {</span>
-<span id="cb1-319"><a href="#cb1-319" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="op">!</span>inputField) <span class="cf">return</span><span class="op">;</span></span>
-<span id="cb1-320"><a href="#cb1-320" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-321"><a href="#cb1-321" aria-hidden="true" tabindex="-1"></a>    <span class="co">// Capture the cursor position before the DOM is rewritten below</span></span>
-<span id="cb1-322"><a href="#cb1-322" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> requestedOffset <span class="op">=</span></span>
-<span id="cb1-323"><a href="#cb1-323" aria-hidden="true" tabindex="-1"></a>      chkStartAtCursor <span class="op">&amp;&amp;</span> chkStartAtCursor<span class="op">.</span><span class="at">checked</span> <span class="op">?</span> cursorOffset <span class="op">:</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb1-324"><a href="#cb1-324" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-325"><a href="#cb1-325" aria-hidden="true" tabindex="-1"></a>    <span class="fu">stopSpeech</span>()<span class="op">;</span></span>
-<span id="cb1-326"><a href="#cb1-326" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-327"><a href="#cb1-327" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> text <span class="op">=</span> inputField<span class="op">.</span><span class="at">textContent</span><span class="op">;</span></span>
-<span id="cb1-328"><a href="#cb1-328" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="op">!</span>text<span class="op">.</span><span class="fu">trim</span>()) {</span>
-<span id="cb1-329"><a href="#cb1-329" aria-hidden="true" tabindex="-1"></a>      <span class="bu">console</span><span class="op">.</span><span class="fu">warn</span>(<span class="st">"The text field is empty."</span>)<span class="op">;</span></span>
-<span id="cb1-330"><a href="#cb1-330" aria-hidden="true" tabindex="-1"></a>      <span class="cf">return</span><span class="op">;</span></span>
-<span id="cb1-331"><a href="#cb1-331" aria-hidden="true" tabindex="-1"></a>    }</span>
-<span id="cb1-332"><a href="#cb1-332" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-333"><a href="#cb1-333" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> spans <span class="op">=</span> <span class="fu">wrapWords</span>()<span class="op">;</span></span>
-<span id="cb1-334"><a href="#cb1-334" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-335"><a href="#cb1-335" aria-hidden="true" tabindex="-1"></a>    <span class="co">// Snap to the start of the word under the cursor to avoid mid-word starts</span></span>
-<span id="cb1-336"><a href="#cb1-336" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> startOffset <span class="op">=</span></span>
-<span id="cb1-337"><a href="#cb1-337" aria-hidden="true" tabindex="-1"></a>      requestedOffset <span class="op">&gt;</span> <span class="dv">0</span> <span class="op">?</span> <span class="fu">snapToWordStart</span>(spans<span class="op">,</span> requestedOffset) <span class="op">:</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb1-338"><a href="#cb1-338" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> speakableText <span class="op">=</span> text<span class="op">.</span><span class="fu">slice</span>(startOffset)<span class="op">;</span></span>
-<span id="cb1-339"><a href="#cb1-339" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="op">!</span>speakableText<span class="op">.</span><span class="fu">trim</span>()) {</span>
-<span id="cb1-340"><a href="#cb1-340" aria-hidden="true" tabindex="-1"></a>      <span class="bu">console</span><span class="op">.</span><span class="fu">warn</span>(<span class="st">"Nothing to read from the cursor position."</span>)<span class="op">;</span></span>
-<span id="cb1-341"><a href="#cb1-341" aria-hidden="true" tabindex="-1"></a>      <span class="fu">restoreText</span>()<span class="op">;</span></span>
-<span id="cb1-342"><a href="#cb1-342" aria-hidden="true" tabindex="-1"></a>      <span class="cf">return</span><span class="op">;</span></span>
-<span id="cb1-343"><a href="#cb1-343" aria-hidden="true" tabindex="-1"></a>    }</span>
-<span id="cb1-344"><a href="#cb1-344" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-345"><a href="#cb1-345" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> selectedIndex <span class="op">=</span> speakerSelect<span class="op">.</span><span class="at">selectedIndex</span><span class="op">;</span></span>
-<span id="cb1-346"><a href="#cb1-346" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> voice <span class="op">=</span></span>
-<span id="cb1-347"><a href="#cb1-347" aria-hidden="true" tabindex="-1"></a>      selectedIndex <span class="op">&gt;=</span> <span class="dv">0</span> <span class="op">&amp;&amp;</span> speakersArray[selectedIndex]</span>
-<span id="cb1-348"><a href="#cb1-348" aria-hidden="true" tabindex="-1"></a>        <span class="op">?</span> speakersArray[selectedIndex]</span>
-<span id="cb1-349"><a href="#cb1-349" aria-hidden="true" tabindex="-1"></a>        <span class="op">:</span> <span class="kw">null</span><span class="op">;</span></span>
-<span id="cb1-350"><a href="#cb1-350" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-351"><a href="#cb1-351" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> mySession <span class="op">=</span> { <span class="dt">cancelled</span><span class="op">:</span> <span class="kw">false</span> }<span class="op">;</span></span>
-<span id="cb1-352"><a href="#cb1-352" aria-hidden="true" tabindex="-1"></a>    speakingSession <span class="op">=</span> mySession<span class="op">;</span></span>
-<span id="cb1-353"><a href="#cb1-353" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-354"><a href="#cb1-354" aria-hidden="true" tabindex="-1"></a>    <span class="co">// Preferred mode: a single utterance, word positions reported via boundary events</span></span>
-<span id="cb1-355"><a href="#cb1-355" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> sayThis <span class="op">=</span> <span class="kw">new</span> <span class="fu">SpeechSynthesisUtterance</span>(speakableText)<span class="op">;</span></span>
-<span id="cb1-356"><a href="#cb1-356" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (voice) sayThis<span class="op">.</span><span class="at">voice</span> <span class="op">=</span> voice<span class="op">;</span></span>
-<span id="cb1-357"><a href="#cb1-357" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-358"><a href="#cb1-358" aria-hidden="true" tabindex="-1"></a>    <span class="kw">let</span> wordBoundarySeen <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
-<span id="cb1-359"><a href="#cb1-359" aria-hidden="true" tabindex="-1"></a>    <span class="kw">let</span> lastCharIndex <span class="op">=</span> startOffset<span class="op">;</span></span>
-<span id="cb1-360"><a href="#cb1-360" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-361"><a href="#cb1-361" aria-hidden="true" tabindex="-1"></a>    sayThis<span class="op">.</span><span class="at">onboundary</span> <span class="op">=</span> (<span class="bu">event</span>) <span class="kw">=&gt;</span> {</span>
+<span id="cb1-286"><a href="#cb1-286" aria-hidden="true" tabindex="-1"></a>  <span class="co">// Track the caret (text cursor) position so "Start at cursor" works after the</span></span>
+<span id="cb1-287"><a href="#cb1-287" aria-hidden="true" tabindex="-1"></a>  <span class="co">// field loses focus (clicking a button clears the visible selection)</span></span>
+<span id="cb1-288"><a href="#cb1-288" aria-hidden="true" tabindex="-1"></a>  <span class="kw">function</span> <span class="fu">trackCursor</span>() {</span>
+<span id="cb1-289"><a href="#cb1-289" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="op">!</span>inputField) <span class="cf">return</span><span class="op">;</span></span>
+<span id="cb1-290"><a href="#cb1-290" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> selection <span class="op">=</span> <span class="bu">window</span><span class="op">.</span><span class="fu">getSelection</span>()<span class="op">;</span></span>
+<span id="cb1-291"><a href="#cb1-291" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="op">!</span>selection <span class="op">||</span> selection<span class="op">.</span><span class="at">rangeCount</span> <span class="op">===</span> <span class="dv">0</span>) <span class="cf">return</span><span class="op">;</span></span>
+<span id="cb1-292"><a href="#cb1-292" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> range <span class="op">=</span> selection<span class="op">.</span><span class="fu">getRangeAt</span>(<span class="dv">0</span>)<span class="op">;</span></span>
+<span id="cb1-293"><a href="#cb1-293" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="op">!</span>inputField<span class="op">.</span><span class="fu">contains</span>(range<span class="op">.</span><span class="at">startContainer</span>)) <span class="cf">return</span><span class="op">;</span></span>
+<span id="cb1-294"><a href="#cb1-294" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> preRange <span class="op">=</span> range<span class="op">.</span><span class="fu">cloneRange</span>()<span class="op">;</span></span>
+<span id="cb1-295"><a href="#cb1-295" aria-hidden="true" tabindex="-1"></a>    preRange<span class="op">.</span><span class="fu">selectNodeContents</span>(inputField)<span class="op">;</span></span>
+<span id="cb1-296"><a href="#cb1-296" aria-hidden="true" tabindex="-1"></a>    preRange<span class="op">.</span><span class="fu">setEnd</span>(range<span class="op">.</span><span class="at">startContainer</span><span class="op">,</span> range<span class="op">.</span><span class="at">startOffset</span>)<span class="op">;</span></span>
+<span id="cb1-297"><a href="#cb1-297" aria-hidden="true" tabindex="-1"></a>    cursorOffset <span class="op">=</span> preRange<span class="op">.</span><span class="fu">toString</span>()<span class="op">.</span><span class="at">length</span><span class="op">;</span></span>
+<span id="cb1-298"><a href="#cb1-298" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb1-299"><a href="#cb1-299" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-300"><a href="#cb1-300" aria-hidden="true" tabindex="-1"></a>  <span class="co">// Snap a character offset to the start of the word containing it</span></span>
+<span id="cb1-301"><a href="#cb1-301" aria-hidden="true" tabindex="-1"></a>  <span class="kw">function</span> <span class="fu">snapToWordStart</span>(spans<span class="op">,</span> offset) {</span>
+<span id="cb1-302"><a href="#cb1-302" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> span <span class="op">=</span> <span class="fu">wordSpanAt</span>(spans<span class="op">,</span> offset)<span class="op">;</span></span>
+<span id="cb1-303"><a href="#cb1-303" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> span <span class="op">?</span> <span class="bu">Number</span>(span<span class="op">.</span><span class="at">dataset</span><span class="op">.</span><span class="at">start</span>) <span class="op">:</span> offset<span class="op">;</span></span>
+<span id="cb1-304"><a href="#cb1-304" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb1-305"><a href="#cb1-305" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-306"><a href="#cb1-306" aria-hidden="true" tabindex="-1"></a>  <span class="kw">function</span> <span class="fu">stopSpeech</span>() {</span>
+<span id="cb1-307"><a href="#cb1-307" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (speakingSession) speakingSession<span class="op">.</span><span class="at">cancelled</span> <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb1-308"><a href="#cb1-308" aria-hidden="true" tabindex="-1"></a>    speakingSession <span class="op">=</span> <span class="kw">null</span><span class="op">;</span></span>
+<span id="cb1-309"><a href="#cb1-309" aria-hidden="true" tabindex="-1"></a>    synthesis<span class="op">.</span><span class="fu">cancel</span>()<span class="op">;</span></span>
+<span id="cb1-310"><a href="#cb1-310" aria-hidden="true" tabindex="-1"></a>    <span class="fu">restoreText</span>()<span class="op">;</span></span>
+<span id="cb1-311"><a href="#cb1-311" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb1-312"><a href="#cb1-312" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-313"><a href="#cb1-313" aria-hidden="true" tabindex="-1"></a>  <span class="kw">function</span> <span class="fu">speakText</span>() {</span>
+<span id="cb1-314"><a href="#cb1-314" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="op">!</span>inputField) <span class="cf">return</span><span class="op">;</span></span>
+<span id="cb1-315"><a href="#cb1-315" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-316"><a href="#cb1-316" aria-hidden="true" tabindex="-1"></a>    <span class="co">// Capture the cursor position before the DOM is rewritten below</span></span>
+<span id="cb1-317"><a href="#cb1-317" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> requestedOffset <span class="op">=</span></span>
+<span id="cb1-318"><a href="#cb1-318" aria-hidden="true" tabindex="-1"></a>      chkStartAtCursor <span class="op">&amp;&amp;</span> chkStartAtCursor<span class="op">.</span><span class="at">checked</span> <span class="op">?</span> cursorOffset <span class="op">:</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb1-319"><a href="#cb1-319" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-320"><a href="#cb1-320" aria-hidden="true" tabindex="-1"></a>    <span class="fu">stopSpeech</span>()<span class="op">;</span></span>
+<span id="cb1-321"><a href="#cb1-321" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-322"><a href="#cb1-322" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> text <span class="op">=</span> inputField<span class="op">.</span><span class="at">textContent</span><span class="op">;</span></span>
+<span id="cb1-323"><a href="#cb1-323" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="op">!</span>text<span class="op">.</span><span class="fu">trim</span>()) {</span>
+<span id="cb1-324"><a href="#cb1-324" aria-hidden="true" tabindex="-1"></a>      <span class="bu">console</span><span class="op">.</span><span class="fu">warn</span>(<span class="st">"The text field is empty."</span>)<span class="op">;</span></span>
+<span id="cb1-325"><a href="#cb1-325" aria-hidden="true" tabindex="-1"></a>      <span class="cf">return</span><span class="op">;</span></span>
+<span id="cb1-326"><a href="#cb1-326" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb1-327"><a href="#cb1-327" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-328"><a href="#cb1-328" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> spans <span class="op">=</span> <span class="fu">wrapWords</span>()<span class="op">;</span></span>
+<span id="cb1-329"><a href="#cb1-329" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-330"><a href="#cb1-330" aria-hidden="true" tabindex="-1"></a>    <span class="co">// Snap to the start of the word under the cursor to avoid mid-word starts</span></span>
+<span id="cb1-331"><a href="#cb1-331" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> startOffset <span class="op">=</span></span>
+<span id="cb1-332"><a href="#cb1-332" aria-hidden="true" tabindex="-1"></a>      requestedOffset <span class="op">&gt;</span> <span class="dv">0</span> <span class="op">?</span> <span class="fu">snapToWordStart</span>(spans<span class="op">,</span> requestedOffset) <span class="op">:</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb1-333"><a href="#cb1-333" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> speakableText <span class="op">=</span> text<span class="op">.</span><span class="fu">slice</span>(startOffset)<span class="op">;</span></span>
+<span id="cb1-334"><a href="#cb1-334" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="op">!</span>speakableText<span class="op">.</span><span class="fu">trim</span>()) {</span>
+<span id="cb1-335"><a href="#cb1-335" aria-hidden="true" tabindex="-1"></a>      <span class="bu">console</span><span class="op">.</span><span class="fu">warn</span>(<span class="st">"Nothing to read from the cursor position."</span>)<span class="op">;</span></span>
+<span id="cb1-336"><a href="#cb1-336" aria-hidden="true" tabindex="-1"></a>      <span class="fu">restoreText</span>()<span class="op">;</span></span>
+<span id="cb1-337"><a href="#cb1-337" aria-hidden="true" tabindex="-1"></a>      <span class="cf">return</span><span class="op">;</span></span>
+<span id="cb1-338"><a href="#cb1-338" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb1-339"><a href="#cb1-339" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-340"><a href="#cb1-340" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> selectedIndex <span class="op">=</span> speakerSelect<span class="op">.</span><span class="at">selectedIndex</span><span class="op">;</span></span>
+<span id="cb1-341"><a href="#cb1-341" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> voice <span class="op">=</span></span>
+<span id="cb1-342"><a href="#cb1-342" aria-hidden="true" tabindex="-1"></a>      selectedIndex <span class="op">&gt;=</span> <span class="dv">0</span> <span class="op">&amp;&amp;</span> speakersArray[selectedIndex]</span>
+<span id="cb1-343"><a href="#cb1-343" aria-hidden="true" tabindex="-1"></a>        <span class="op">?</span> speakersArray[selectedIndex]</span>
+<span id="cb1-344"><a href="#cb1-344" aria-hidden="true" tabindex="-1"></a>        <span class="op">:</span> <span class="kw">null</span><span class="op">;</span></span>
+<span id="cb1-345"><a href="#cb1-345" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-346"><a href="#cb1-346" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> mySession <span class="op">=</span> { <span class="dt">cancelled</span><span class="op">:</span> <span class="kw">false</span> }<span class="op">;</span></span>
+<span id="cb1-347"><a href="#cb1-347" aria-hidden="true" tabindex="-1"></a>    speakingSession <span class="op">=</span> mySession<span class="op">;</span></span>
+<span id="cb1-348"><a href="#cb1-348" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-349"><a href="#cb1-349" aria-hidden="true" tabindex="-1"></a>    <span class="co">// Preferred mode: a single utterance, word positions reported via boundary events</span></span>
+<span id="cb1-350"><a href="#cb1-350" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> sayThis <span class="op">=</span> <span class="kw">new</span> <span class="fu">SpeechSynthesisUtterance</span>(speakableText)<span class="op">;</span></span>
+<span id="cb1-351"><a href="#cb1-351" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (voice) sayThis<span class="op">.</span><span class="at">voice</span> <span class="op">=</span> voice<span class="op">;</span></span>
+<span id="cb1-352"><a href="#cb1-352" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-353"><a href="#cb1-353" aria-hidden="true" tabindex="-1"></a>    sayThis<span class="op">.</span><span class="at">onboundary</span> <span class="op">=</span> (<span class="bu">event</span>) <span class="kw">=&gt;</span> {</span>
+<span id="cb1-354"><a href="#cb1-354" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (mySession<span class="op">.</span><span class="at">cancelled</span>) <span class="cf">return</span><span class="op">;</span></span>
+<span id="cb1-355"><a href="#cb1-355" aria-hidden="true" tabindex="-1"></a>      <span class="co">// Boundary indices are relative to the utterance, spans to the full text</span></span>
+<span id="cb1-356"><a href="#cb1-356" aria-hidden="true" tabindex="-1"></a>      <span class="kw">const</span> absoluteIndex <span class="op">=</span> startOffset <span class="op">+</span> (<span class="bu">event</span><span class="op">.</span><span class="at">charIndex</span> <span class="op">||</span> <span class="dv">0</span>)<span class="op">;</span></span>
+<span id="cb1-357"><a href="#cb1-357" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (<span class="bu">event</span><span class="op">.</span><span class="at">name</span> <span class="op">===</span> <span class="st">"word"</span> <span class="op">||</span> <span class="bu">event</span><span class="op">.</span><span class="at">name</span> <span class="op">===</span> <span class="kw">undefined</span>) {</span>
+<span id="cb1-358"><a href="#cb1-358" aria-hidden="true" tabindex="-1"></a>        <span class="fu">setActiveWord</span>(spans<span class="op">,</span> <span class="fu">wordSpanAt</span>(spans<span class="op">,</span> absoluteIndex))<span class="op">;</span></span>
+<span id="cb1-359"><a href="#cb1-359" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb1-360"><a href="#cb1-360" aria-hidden="true" tabindex="-1"></a>    }<span class="op">;</span></span>
+<span id="cb1-361"><a href="#cb1-361" aria-hidden="true" tabindex="-1"></a>    sayThis<span class="op">.</span><span class="at">onend</span> <span class="op">=</span> () <span class="kw">=&gt;</span> {</span>
 <span id="cb1-362"><a href="#cb1-362" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (mySession<span class="op">.</span><span class="at">cancelled</span>) <span class="cf">return</span><span class="op">;</span></span>
-<span id="cb1-363"><a href="#cb1-363" aria-hidden="true" tabindex="-1"></a>      <span class="co">// Boundary indices are relative to the utterance, spans to the full text</span></span>
-<span id="cb1-364"><a href="#cb1-364" aria-hidden="true" tabindex="-1"></a>      <span class="kw">const</span> absoluteIndex <span class="op">=</span> startOffset <span class="op">+</span> (<span class="bu">event</span><span class="op">.</span><span class="at">charIndex</span> <span class="op">||</span> <span class="dv">0</span>)<span class="op">;</span></span>
-<span id="cb1-365"><a href="#cb1-365" aria-hidden="true" tabindex="-1"></a>      lastCharIndex <span class="op">=</span> absoluteIndex<span class="op">;</span></span>
-<span id="cb1-366"><a href="#cb1-366" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (<span class="bu">event</span><span class="op">.</span><span class="at">name</span> <span class="op">===</span> <span class="st">"word"</span> <span class="op">||</span> <span class="bu">event</span><span class="op">.</span><span class="at">name</span> <span class="op">===</span> <span class="kw">undefined</span>) {</span>
-<span id="cb1-367"><a href="#cb1-367" aria-hidden="true" tabindex="-1"></a>        wordBoundarySeen <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
-<span id="cb1-368"><a href="#cb1-368" aria-hidden="true" tabindex="-1"></a>        <span class="fu">setActiveWord</span>(spans<span class="op">,</span> <span class="fu">wordSpanAt</span>(spans<span class="op">,</span> absoluteIndex))<span class="op">;</span></span>
-<span id="cb1-369"><a href="#cb1-369" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb1-363"><a href="#cb1-363" aria-hidden="true" tabindex="-1"></a>      speakingSession <span class="op">=</span> <span class="kw">null</span><span class="op">;</span></span>
+<span id="cb1-364"><a href="#cb1-364" aria-hidden="true" tabindex="-1"></a>      <span class="fu">restoreText</span>()<span class="op">;</span></span>
+<span id="cb1-365"><a href="#cb1-365" aria-hidden="true" tabindex="-1"></a>    }<span class="op">;</span></span>
+<span id="cb1-366"><a href="#cb1-366" aria-hidden="true" tabindex="-1"></a>    sayThis<span class="op">.</span><span class="at">onerror</span> <span class="op">=</span> () <span class="kw">=&gt;</span> {</span>
+<span id="cb1-367"><a href="#cb1-367" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (mySession<span class="op">.</span><span class="at">cancelled</span>) <span class="cf">return</span><span class="op">;</span></span>
+<span id="cb1-368"><a href="#cb1-368" aria-hidden="true" tabindex="-1"></a>      speakingSession <span class="op">=</span> <span class="kw">null</span><span class="op">;</span></span>
+<span id="cb1-369"><a href="#cb1-369" aria-hidden="true" tabindex="-1"></a>      <span class="fu">restoreText</span>()<span class="op">;</span></span>
 <span id="cb1-370"><a href="#cb1-370" aria-hidden="true" tabindex="-1"></a>    }<span class="op">;</span></span>
-<span id="cb1-371"><a href="#cb1-371" aria-hidden="true" tabindex="-1"></a>    sayThis<span class="op">.</span><span class="at">onend</span> <span class="op">=</span> () <span class="kw">=&gt;</span> {</span>
-<span id="cb1-372"><a href="#cb1-372" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (mySession<span class="op">.</span><span class="at">cancelled</span>) <span class="cf">return</span><span class="op">;</span></span>
-<span id="cb1-373"><a href="#cb1-373" aria-hidden="true" tabindex="-1"></a>      speakingSession <span class="op">=</span> <span class="kw">null</span><span class="op">;</span></span>
-<span id="cb1-374"><a href="#cb1-374" aria-hidden="true" tabindex="-1"></a>      <span class="fu">restoreText</span>()<span class="op">;</span></span>
-<span id="cb1-375"><a href="#cb1-375" aria-hidden="true" tabindex="-1"></a>    }<span class="op">;</span></span>
-<span id="cb1-376"><a href="#cb1-376" aria-hidden="true" tabindex="-1"></a>    sayThis<span class="op">.</span><span class="at">onerror</span> <span class="op">=</span> () <span class="kw">=&gt;</span> {</span>
-<span id="cb1-377"><a href="#cb1-377" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (mySession<span class="op">.</span><span class="at">cancelled</span>) <span class="cf">return</span><span class="op">;</span></span>
-<span id="cb1-378"><a href="#cb1-378" aria-hidden="true" tabindex="-1"></a>      speakingSession <span class="op">=</span> <span class="kw">null</span><span class="op">;</span></span>
-<span id="cb1-379"><a href="#cb1-379" aria-hidden="true" tabindex="-1"></a>      <span class="fu">restoreText</span>()<span class="op">;</span></span>
-<span id="cb1-380"><a href="#cb1-380" aria-hidden="true" tabindex="-1"></a>    }<span class="op">;</span></span>
-<span id="cb1-381"><a href="#cb1-381" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-382"><a href="#cb1-382" aria-hidden="true" tabindex="-1"></a>    synthesis<span class="op">.</span><span class="fu">speak</span>(sayThis)<span class="op">;</span></span>
-<span id="cb1-383"><a href="#cb1-383" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-384"><a href="#cb1-384" aria-hidden="true" tabindex="-1"></a>    <span class="co">// Highlight the first word right away</span></span>
-<span id="cb1-385"><a href="#cb1-385" aria-hidden="true" tabindex="-1"></a>    <span class="fu">setActiveWord</span>(spans<span class="op">,</span> <span class="fu">wordSpanAt</span>(spans<span class="op">,</span> startOffset))<span class="op">;</span></span>
-<span id="cb1-386"><a href="#cb1-386" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-387"><a href="#cb1-387" aria-hidden="true" tabindex="-1"></a>    <span class="co">// Fallback mode: some engines never report word boundaries</span></span>
-<span id="cb1-388"><a href="#cb1-388" aria-hidden="true" tabindex="-1"></a>    <span class="pp">setTimeout</span>(() <span class="kw">=&gt;</span> {</span>
-<span id="cb1-389"><a href="#cb1-389" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (</span>
-<span id="cb1-390"><a href="#cb1-390" aria-hidden="true" tabindex="-1"></a>        speakingSession <span class="op">!==</span> mySession <span class="op">||</span></span>
-<span id="cb1-391"><a href="#cb1-391" aria-hidden="true" tabindex="-1"></a>        mySession<span class="op">.</span><span class="at">cancelled</span> <span class="op">||</span></span>
-<span id="cb1-392"><a href="#cb1-392" aria-hidden="true" tabindex="-1"></a>        wordBoundarySeen</span>
-<span id="cb1-393"><a href="#cb1-393" aria-hidden="true" tabindex="-1"></a>      )</span>
-<span id="cb1-394"><a href="#cb1-394" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span><span class="op">;</span></span>
-<span id="cb1-395"><a href="#cb1-395" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (<span class="op">!</span>synthesis<span class="op">.</span><span class="at">speaking</span> <span class="op">&amp;&amp;</span> <span class="op">!</span>synthesis<span class="op">.</span><span class="at">pending</span>) <span class="cf">return</span><span class="op">;</span></span>
-<span id="cb1-396"><a href="#cb1-396" aria-hidden="true" tabindex="-1"></a>      mySession<span class="op">.</span><span class="at">cancelled</span> <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
-<span id="cb1-397"><a href="#cb1-397" aria-hidden="true" tabindex="-1"></a>      synthesis<span class="op">.</span><span class="fu">cancel</span>()<span class="op">;</span></span>
-<span id="cb1-398"><a href="#cb1-398" aria-hidden="true" tabindex="-1"></a>      <span class="fu">speakPerWord</span>(spans<span class="op">,</span> voice<span class="op">,</span> <span class="fu">wordIndexAt</span>(spans<span class="op">,</span> lastCharIndex))<span class="op">;</span></span>
-<span id="cb1-399"><a href="#cb1-399" aria-hidden="true" tabindex="-1"></a>    }<span class="op">,</span> <span class="dv">1000</span>)<span class="op">;</span></span>
-<span id="cb1-400"><a href="#cb1-400" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb1-401"><a href="#cb1-401" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-402"><a href="#cb1-402" aria-hidden="true" tabindex="-1"></a>  <span class="co">// Fallback mode: one utterance per word, highlighted on start</span></span>
-<span id="cb1-403"><a href="#cb1-403" aria-hidden="true" tabindex="-1"></a>  <span class="kw">function</span> <span class="fu">speakPerWord</span>(spans<span class="op">,</span> voice<span class="op">,</span> startIndex) {</span>
-<span id="cb1-404"><a href="#cb1-404" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> wordSession <span class="op">=</span> { <span class="dt">cancelled</span><span class="op">:</span> <span class="kw">false</span> }<span class="op">;</span></span>
-<span id="cb1-405"><a href="#cb1-405" aria-hidden="true" tabindex="-1"></a>    speakingSession <span class="op">=</span> wordSession<span class="op">;</span></span>
-<span id="cb1-406"><a href="#cb1-406" aria-hidden="true" tabindex="-1"></a>    <span class="kw">let</span> index <span class="op">=</span> startIndex<span class="op">;</span></span>
-<span id="cb1-407"><a href="#cb1-407" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-408"><a href="#cb1-408" aria-hidden="true" tabindex="-1"></a>    <span class="kw">function</span> <span class="fu">speakNext</span>() {</span>
-<span id="cb1-409"><a href="#cb1-409" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (wordSession<span class="op">.</span><span class="at">cancelled</span>) <span class="cf">return</span><span class="op">;</span></span>
-<span id="cb1-410"><a href="#cb1-410" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (index <span class="op">&gt;=</span> spans<span class="op">.</span><span class="at">length</span>) {</span>
-<span id="cb1-411"><a href="#cb1-411" aria-hidden="true" tabindex="-1"></a>        speakingSession <span class="op">=</span> <span class="kw">null</span><span class="op">;</span></span>
-<span id="cb1-412"><a href="#cb1-412" aria-hidden="true" tabindex="-1"></a>        <span class="fu">restoreText</span>()<span class="op">;</span></span>
-<span id="cb1-413"><a href="#cb1-413" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span><span class="op">;</span></span>
-<span id="cb1-414"><a href="#cb1-414" aria-hidden="true" tabindex="-1"></a>      }</span>
-<span id="cb1-415"><a href="#cb1-415" aria-hidden="true" tabindex="-1"></a>      <span class="kw">const</span> span <span class="op">=</span> spans[index]<span class="op">;</span></span>
-<span id="cb1-416"><a href="#cb1-416" aria-hidden="true" tabindex="-1"></a>      <span class="kw">const</span> utterance <span class="op">=</span> <span class="kw">new</span> <span class="fu">SpeechSynthesisUtterance</span>(span<span class="op">.</span><span class="at">textContent</span>)<span class="op">;</span></span>
-<span id="cb1-417"><a href="#cb1-417" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (voice) utterance<span class="op">.</span><span class="at">voice</span> <span class="op">=</span> voice<span class="op">;</span></span>
-<span id="cb1-418"><a href="#cb1-418" aria-hidden="true" tabindex="-1"></a>      utterance<span class="op">.</span><span class="at">onstart</span> <span class="op">=</span> () <span class="kw">=&gt;</span> {</span>
-<span id="cb1-419"><a href="#cb1-419" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> (<span class="op">!</span>wordSession<span class="op">.</span><span class="at">cancelled</span>) <span class="fu">setActiveWord</span>(spans<span class="op">,</span> span)<span class="op">;</span></span>
-<span id="cb1-420"><a href="#cb1-420" aria-hidden="true" tabindex="-1"></a>      }<span class="op">;</span></span>
-<span id="cb1-421"><a href="#cb1-421" aria-hidden="true" tabindex="-1"></a>      utterance<span class="op">.</span><span class="at">onend</span> <span class="op">=</span> () <span class="kw">=&gt;</span> {</span>
-<span id="cb1-422"><a href="#cb1-422" aria-hidden="true" tabindex="-1"></a>        index <span class="op">+=</span> <span class="dv">1</span><span class="op">;</span></span>
-<span id="cb1-423"><a href="#cb1-423" aria-hidden="true" tabindex="-1"></a>        <span class="fu">speakNext</span>()<span class="op">;</span></span>
-<span id="cb1-424"><a href="#cb1-424" aria-hidden="true" tabindex="-1"></a>      }<span class="op">;</span></span>
-<span id="cb1-425"><a href="#cb1-425" aria-hidden="true" tabindex="-1"></a>      utterance<span class="op">.</span><span class="at">onerror</span> <span class="op">=</span> () <span class="kw">=&gt;</span> {</span>
-<span id="cb1-426"><a href="#cb1-426" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> (wordSession<span class="op">.</span><span class="at">cancelled</span>) <span class="cf">return</span><span class="op">;</span></span>
-<span id="cb1-427"><a href="#cb1-427" aria-hidden="true" tabindex="-1"></a>        speakingSession <span class="op">=</span> <span class="kw">null</span><span class="op">;</span></span>
-<span id="cb1-428"><a href="#cb1-428" aria-hidden="true" tabindex="-1"></a>        <span class="fu">restoreText</span>()<span class="op">;</span></span>
-<span id="cb1-429"><a href="#cb1-429" aria-hidden="true" tabindex="-1"></a>      }<span class="op">;</span></span>
-<span id="cb1-430"><a href="#cb1-430" aria-hidden="true" tabindex="-1"></a>      synthesis<span class="op">.</span><span class="fu">speak</span>(utterance)<span class="op">;</span></span>
-<span id="cb1-431"><a href="#cb1-431" aria-hidden="true" tabindex="-1"></a>    }</span>
-<span id="cb1-432"><a href="#cb1-432" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-433"><a href="#cb1-433" aria-hidden="true" tabindex="-1"></a>    <span class="fu">speakNext</span>()<span class="op">;</span></span>
-<span id="cb1-434"><a href="#cb1-434" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb1-435"><a href="#cb1-435" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-436"><a href="#cb1-436" aria-hidden="true" tabindex="-1"></a>  <span class="kw">function</span> <span class="fu">deleteText</span>() {</span>
-<span id="cb1-437"><a href="#cb1-437" aria-hidden="true" tabindex="-1"></a>    <span class="fu">stopSpeech</span>()<span class="op">;</span></span>
-<span id="cb1-438"><a href="#cb1-438" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (inputField) {</span>
-<span id="cb1-439"><a href="#cb1-439" aria-hidden="true" tabindex="-1"></a>      inputField<span class="op">.</span><span class="at">textContent</span> <span class="op">=</span> <span class="st">""</span><span class="op">;</span></span>
-<span id="cb1-440"><a href="#cb1-440" aria-hidden="true" tabindex="-1"></a>      inputField<span class="op">.</span><span class="fu">focus</span>()<span class="op">;</span></span>
-<span id="cb1-441"><a href="#cb1-441" aria-hidden="true" tabindex="-1"></a>    }</span>
-<span id="cb1-442"><a href="#cb1-442" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb1-443"><a href="#cb1-443" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-444"><a href="#cb1-444" aria-hidden="true" tabindex="-1"></a>  <span class="co">// Load voices in possibly all browser engines</span></span>
-<span id="cb1-445"><a href="#cb1-445" aria-hidden="true" tabindex="-1"></a>  <span class="kw">function</span> <span class="fu">initializeVoices</span>() {</span>
-<span id="cb1-446"><a href="#cb1-446" aria-hidden="true" tabindex="-1"></a>    <span class="fu">loadSpeakers</span>()<span class="op">;</span></span>
-<span id="cb1-447"><a href="#cb1-447" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="st">"onvoiceschanged"</span> <span class="kw">in</span> synthesis) {</span>
-<span id="cb1-448"><a href="#cb1-448" aria-hidden="true" tabindex="-1"></a>      synthesis<span class="op">.</span><span class="at">onvoiceschanged</span> <span class="op">=</span> loadSpeakers<span class="op">;</span></span>
-<span id="cb1-449"><a href="#cb1-449" aria-hidden="true" tabindex="-1"></a>    } <span class="cf">else</span> {</span>
-<span id="cb1-450"><a href="#cb1-450" aria-hidden="true" tabindex="-1"></a>      <span class="pp">setTimeout</span>(loadSpeakers<span class="op">,</span> <span class="dv">2000</span>)<span class="op">;</span></span>
-<span id="cb1-451"><a href="#cb1-451" aria-hidden="true" tabindex="-1"></a>    }</span>
-<span id="cb1-452"><a href="#cb1-452" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb1-453"><a href="#cb1-453" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-454"><a href="#cb1-454" aria-hidden="true" tabindex="-1"></a>  <span class="kw">function</span> <span class="fu">stopOnTextInput</span>() {</span>
-<span id="cb1-455"><a href="#cb1-455" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (speakingSession) <span class="fu">stopSpeech</span>()<span class="op">;</span></span>
-<span id="cb1-456"><a href="#cb1-456" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb1-457"><a href="#cb1-457" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-458"><a href="#cb1-458" aria-hidden="true" tabindex="-1"></a>  <span class="fu">initializeField</span>()<span class="op">;</span></span>
-<span id="cb1-459"><a href="#cb1-459" aria-hidden="true" tabindex="-1"></a>  <span class="fu">initializeVoices</span>()<span class="op">;</span></span>
-<span id="cb1-460"><a href="#cb1-460" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (btnSpeak) btnSpeak<span class="op">.</span><span class="fu">addEventListener</span>(<span class="st">"click"</span><span class="op">,</span> speakText)<span class="op">;</span></span>
-<span id="cb1-461"><a href="#cb1-461" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (btnStop) btnStop<span class="op">.</span><span class="fu">addEventListener</span>(<span class="st">"click"</span><span class="op">,</span> stopSpeech)<span class="op">;</span></span>
-<span id="cb1-462"><a href="#cb1-462" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (btnDelete) btnDelete<span class="op">.</span><span class="fu">addEventListener</span>(<span class="st">"click"</span><span class="op">,</span> deleteText)<span class="op">;</span></span>
-<span id="cb1-463"><a href="#cb1-463" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (inputField) inputField<span class="op">.</span><span class="fu">addEventListener</span>(<span class="st">"input"</span><span class="op">,</span> stopOnTextInput)<span class="op">;</span></span>
-<span id="cb1-464"><a href="#cb1-464" aria-hidden="true" tabindex="-1"></a>  <span class="bu">document</span><span class="op">.</span><span class="fu">addEventListener</span>(<span class="st">"selectionchange"</span><span class="op">,</span> trackCursor)<span class="op">;</span></span>
-<span id="cb1-465"><a href="#cb1-465" aria-hidden="true" tabindex="-1"></a>})()<span class="op">;</span></span>
-<span id="cb1-466"><a href="#cb1-466" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">script</span><span class="dt">&gt;</span></span>
-<span id="cb1-467"><a href="#cb1-467" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-468"><a href="#cb1-468" aria-hidden="true" tabindex="-1"></a>Please note that some browsers contain "online" voices and using these may result in your text not being processed locally.</span>
-<span id="cb1-469"><a href="#cb1-469" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-470"><a href="#cb1-470" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">p</span><span class="ot"> class</span><span class="op">=</span><span class="st">"meta-last-updated"</span><span class="dt">&gt;</span>Last updated: {{&lt; meta last_updated &gt;}}<span class="dt">&lt;/</span><span class="kw">p</span><span class="dt">&gt;</span></span></code></pre></div>
+<span id="cb1-371"><a href="#cb1-371" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-372"><a href="#cb1-372" aria-hidden="true" tabindex="-1"></a>    synthesis<span class="op">.</span><span class="fu">speak</span>(sayThis)<span class="op">;</span></span>
+<span id="cb1-373"><a href="#cb1-373" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb1-374"><a href="#cb1-374" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-375"><a href="#cb1-375" aria-hidden="true" tabindex="-1"></a>  <span class="kw">function</span> <span class="fu">deleteText</span>() {</span>
+<span id="cb1-376"><a href="#cb1-376" aria-hidden="true" tabindex="-1"></a>    <span class="fu">stopSpeech</span>()<span class="op">;</span></span>
+<span id="cb1-377"><a href="#cb1-377" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (inputField) {</span>
+<span id="cb1-378"><a href="#cb1-378" aria-hidden="true" tabindex="-1"></a>      inputField<span class="op">.</span><span class="at">textContent</span> <span class="op">=</span> <span class="st">""</span><span class="op">;</span></span>
+<span id="cb1-379"><a href="#cb1-379" aria-hidden="true" tabindex="-1"></a>      inputField<span class="op">.</span><span class="fu">focus</span>()<span class="op">;</span></span>
+<span id="cb1-380"><a href="#cb1-380" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb1-381"><a href="#cb1-381" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb1-382"><a href="#cb1-382" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-383"><a href="#cb1-383" aria-hidden="true" tabindex="-1"></a>  <span class="co">// Load voices in possibly all browser engines</span></span>
+<span id="cb1-384"><a href="#cb1-384" aria-hidden="true" tabindex="-1"></a>  <span class="kw">function</span> <span class="fu">initializeVoices</span>() {</span>
+<span id="cb1-385"><a href="#cb1-385" aria-hidden="true" tabindex="-1"></a>    <span class="fu">loadSpeakers</span>()<span class="op">;</span></span>
+<span id="cb1-386"><a href="#cb1-386" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="st">"onvoiceschanged"</span> <span class="kw">in</span> synthesis) {</span>
+<span id="cb1-387"><a href="#cb1-387" aria-hidden="true" tabindex="-1"></a>      synthesis<span class="op">.</span><span class="at">onvoiceschanged</span> <span class="op">=</span> loadSpeakers<span class="op">;</span></span>
+<span id="cb1-388"><a href="#cb1-388" aria-hidden="true" tabindex="-1"></a>    } <span class="cf">else</span> {</span>
+<span id="cb1-389"><a href="#cb1-389" aria-hidden="true" tabindex="-1"></a>      <span class="pp">setTimeout</span>(loadSpeakers<span class="op">,</span> <span class="dv">2000</span>)<span class="op">;</span></span>
+<span id="cb1-390"><a href="#cb1-390" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb1-391"><a href="#cb1-391" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb1-392"><a href="#cb1-392" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-393"><a href="#cb1-393" aria-hidden="true" tabindex="-1"></a>  <span class="kw">function</span> <span class="fu">stopOnTextInput</span>() {</span>
+<span id="cb1-394"><a href="#cb1-394" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (speakingSession) <span class="fu">stopSpeech</span>()<span class="op">;</span></span>
+<span id="cb1-395"><a href="#cb1-395" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb1-396"><a href="#cb1-396" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-397"><a href="#cb1-397" aria-hidden="true" tabindex="-1"></a>  <span class="fu">initializeField</span>()<span class="op">;</span></span>
+<span id="cb1-398"><a href="#cb1-398" aria-hidden="true" tabindex="-1"></a>  <span class="fu">initializeVoices</span>()<span class="op">;</span></span>
+<span id="cb1-399"><a href="#cb1-399" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (btnSpeak) btnSpeak<span class="op">.</span><span class="fu">addEventListener</span>(<span class="st">"click"</span><span class="op">,</span> speakText)<span class="op">;</span></span>
+<span id="cb1-400"><a href="#cb1-400" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (btnStop) btnStop<span class="op">.</span><span class="fu">addEventListener</span>(<span class="st">"click"</span><span class="op">,</span> stopSpeech)<span class="op">;</span></span>
+<span id="cb1-401"><a href="#cb1-401" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (btnDelete) btnDelete<span class="op">.</span><span class="fu">addEventListener</span>(<span class="st">"click"</span><span class="op">,</span> deleteText)<span class="op">;</span></span>
+<span id="cb1-402"><a href="#cb1-402" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (inputField) inputField<span class="op">.</span><span class="fu">addEventListener</span>(<span class="st">"input"</span><span class="op">,</span> stopOnTextInput)<span class="op">;</span></span>
+<span id="cb1-403"><a href="#cb1-403" aria-hidden="true" tabindex="-1"></a>  <span class="bu">document</span><span class="op">.</span><span class="fu">addEventListener</span>(<span class="st">"selectionchange"</span><span class="op">,</span> trackCursor)<span class="op">;</span></span>
+<span id="cb1-404"><a href="#cb1-404" aria-hidden="true" tabindex="-1"></a>})()<span class="op">;</span></span>
+<span id="cb1-405"><a href="#cb1-405" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">script</span><span class="dt">&gt;</span></span>
+<span id="cb1-406"><a href="#cb1-406" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-407"><a href="#cb1-407" aria-hidden="true" tabindex="-1"></a>Please note that some browsers contain "online" voices and using these may result in your text not being processed locally.</span>
+<span id="cb1-408"><a href="#cb1-408" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-409"><a href="#cb1-409" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">p</span><span class="ot"> class</span><span class="op">=</span><span class="st">"meta-last-updated"</span><span class="dt">&gt;</span>Last updated: {{&lt; meta last_updated &gt;}}<span class="dt">&lt;/</span><span class="kw">p</span><span class="dt">&gt;</span></span></code></pre></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 <footer class="footer">
